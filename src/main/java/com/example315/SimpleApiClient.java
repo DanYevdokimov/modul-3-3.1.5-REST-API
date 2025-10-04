@@ -4,21 +4,21 @@ import org.springframework.http.*;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Map;
+import java.util.Objects;
 
 public class SimpleApiClient {
 
     private static final String BASE_URL = "http://94.198.50.185:7081/api/users";
-    private static String sessionId;
-    private static RestTemplate restTemplate = new RestTemplate();
-    private static StringBuilder code = new StringBuilder();
+    private static final RestTemplate restTemplate = new RestTemplate();
+    private static final StringBuilder code = new StringBuilder();
 
     public static void main(String[] args) {
         // 1. GET - получить пользователей и session id
         System.out.println("1. GET запрос...");
         ResponseEntity<Map[]> getResponse = restTemplate.getForEntity(BASE_URL,
                 Map[].class);
-        sessionId = getResponse.getHeaders()
-                .getFirst("Set-Cookie")
+        String sessionId = Objects.requireNonNull(getResponse.getHeaders()
+                        .getFirst("Set-Cookie"))
                 .split(";")[0];
         System.out.println("Session: " + sessionId);
 
@@ -64,6 +64,6 @@ public class SimpleApiClient {
         code.append(deleteResponse.getBody());
         System.out.println("Code part 3: " + deleteResponse.getBody());
 
-        System.out.println("FINAL CODE: " + code.toString());
+        System.out.println("FINAL CODE: " + code);
     }
 }
